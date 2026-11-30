@@ -3,6 +3,7 @@
   max-width: 44rem;
   margin: 0 auto;
 }
+
 fieldset {
   display: grid;
   gap: 0.5rem 1rem;
@@ -12,15 +13,18 @@ fieldset {
   padding: 0;
   margin: 1rem 0;
 }
+
 legend {
   font-weight: 600;
   margin-bottom: 1rem;
 }
+
 fieldset > fieldset,
 .actions,
 .phone {
   grid-column: 1 / -1;
 }
+
 .actions,
 .phone {
   display: flex;
@@ -28,9 +32,11 @@ fieldset > fieldset,
   flex-wrap: wrap;
   gap: 0.5rem;
 }
+
 .phone mat-form-field {
   flex: 1;
 }
+
 @media (max-width: 36rem) {
   fieldset {
     grid-template-columns: 1fr;
