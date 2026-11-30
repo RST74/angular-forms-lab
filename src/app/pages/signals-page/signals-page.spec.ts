@@ -1,28 +1,28 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { SignalsPage } from './signals-page';
-import { User } from '../../core/user';
+import { SignalUsersPage } from './signals-page';
+import { User } from '../../core/models/user';
 
-describe('SignalsPage', () => {
-  const url = 'http://localhost:3000/users';
+describe('SignalUsersPage', () => {
+  const url = '/users';
   const user: User = {
     id: 'a1',
     name: 'Иван',
     email: 'ivan@example.com',
     role: 'employee',
-    company: '',
+    company: null,
     address: { city: 'Минск', street: '' },
     phones: ['123'],
   };
-  let fixture: ComponentFixture<SignalsPage>;
-  let page: SignalsPage;
+  let fixture: ComponentFixture<SignalUsersPage>;
+  let page: SignalUsersPage;
   let http: HttpTestingController;
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()],
     });
-    fixture = TestBed.createComponent(SignalsPage);
+    fixture = TestBed.createComponent(SignalUsersPage);
     page = fixture.componentInstance;
     http = TestBed.inject(HttpTestingController);
   });
@@ -85,7 +85,7 @@ describe('SignalsPage', () => {
       name: 'Мария',
       email: user.email,
       role: user.role,
-      company: '',
+      company: null,
       address: user.address,
       phones: [],
     });
@@ -95,8 +95,8 @@ describe('SignalsPage', () => {
     page.save();
     page.save();
     http.expectOne(url + '/a1').flush({ ...user, name: 'Мария', phones: [] });
-    expect(page.users()[0].name).toBe('Мария');
+    expect(page.users$$()[0].name).toBe('Мария');
     expect(page.form().dirty()).toBe(false);
-    expect(page.message()).toBe('Изменения сохранены.');
+    expect(page.message$$()).toBe('Изменения сохранены.');
   });
 });

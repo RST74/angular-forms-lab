@@ -1,5 +1,5 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, DestroyRef, inject, linkedSignal, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
   applyEach,
   applyWhen,
@@ -9,28 +9,28 @@ import {
   pattern,
   required,
 } from '@angular/forms/signals';
-import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { User, UserPayload } from '../../core/user';
-import { UsersApi } from '../../core/users-api';
+import { MatButton } from '@angular/material/button';
+import { MatFormField, MatLabel, MatError } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import { catchError, of, startWith, Subject, switchMap, tap } from 'rxjs';
+import { User, UserPayload } from '../../core/models/user';
+import { UsersApi } from '../../core/services/users-api';
 
 @Component({
   selector: 'app-signals-page',
-  imports: [FormField, MatButtonModule, MatFormFieldModule, MatInputModule],
+  imports: [FormField, MatButton, MatFormField, MatLabel, MatError, MatInput],
   templateUrl: './signals-page.html',
   styleUrl: './signals-page.scss',
 })
-export class SignalsPage {
-  private readonly api = inject(UsersApi);
+export class SignalUsersPage {
+  private readonly usersApi = inject(UsersApi);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly users = signal<User[]>([]);
-  readonly selected = signal<User | undefined>(undefined);
-  readonly listState = signal<'loading' | 'ready' | 'error'>('loading');
-  readonly saving = signal(false);
-  readonly message = signal('');
-  private readonly draft = signal<UserPayload>({
+  readonly selected$$ = signal<User | null>(null);
+  readonly listState$$ = signal<'loading' | 'ready' | 'error'>('loading');
+  readonly saving$$ = signal(false);
+  readonly message$$ = signal('');
+  private readonly userModel$$ = signal<Omit<UserPayload, 'company'> & { company: string }>({
     name: '',
     email: '',
     role: 'employee',
@@ -38,7 +38,7 @@ export class SignalsPage {
     address: { city: '', street: '' },
     phones: [],
   });
-  readonly form = form(this.draft, (fields) => {
+  readonly form = form(this.userModel$$, (fields) => {
     required(fields.name);
     pattern(fields.name, /\S/);
     required(fields.email);
@@ -54,30 +54,37 @@ export class SignalsPage {
     applyEach(fields.phones, (phone) => required(phone));
   });
 
-  constructor() {
-    this.load();
-  }
+  private readonly reload$ = new Subject<void>();
+  private readonly loadedUsers$$ = toSignal(
+    this.reload$.pipe(
+      startWith(undefined),
+      switchMap(() => {
+        this.listState$$.set('loading');
+        return this.usersApi.getAll().pipe(
+          tap((users) => {
+            this.listState$$.set('ready');
+            if (users.length) this.edit(users[0]);
+          }),
+          catchError(() => {
+            this.listState$$.set('error');
+            return of<User[]>([]);
+          }),
+        );
+      }),
+    ),
+    { initialValue: [] as User[] },
+  );
+  readonly users$$ = linkedSignal(this.loadedUsers$$);
 
   load() {
-    this.listState.set('loading');
-    this.api
-      .getAll()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (users) => {
-          this.users.set(users);
-          this.listState.set('ready');
-          if (users.length) this.edit(users[0]);
-        },
-        error: () => this.listState.set('error'),
-      });
+    this.reload$.next();
   }
 
   edit(user: User) {
-    this.selected.set(user);
-    this.message.set('');
+    this.selected$$.set(user);
+    this.message$$.set('');
     const { id, ...payload } = user;
-    this.form().reset(structuredClone(payload));
+    this.form().reset(structuredClone({ ...payload, company: payload.company ?? '' }));
   }
 
   addPhone() {
@@ -91,29 +98,29 @@ export class SignalsPage {
   }
 
   save() {
-    const user = this.selected();
-    if (!user || this.saving()) return;
+    const user = this.selected$$();
+    if (!user || this.saving$$()) return;
     if (this.form().invalid()) {
       this.form().markAsTouched();
       return;
     }
-    this.saving.set(true);
-    this.message.set('');
-    this.api
-      .update(user.id, this.draft())
+    this.saving$$.set(true);
+    this.message$$.set('');
+    this.usersApi
+      .update(user.id, this.userModel$$())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (updated) => {
-          this.users.update((users) =>
+          this.users$$.update((users) =>
             users.map((item) => (item.id === updated.id ? updated : item)),
           );
           this.edit(updated);
-          this.saving.set(false);
-          this.message.set('Изменения сохранены.');
+          this.saving$$.set(false);
+          this.message$$.set('Изменения сохранены.');
         },
         error: () => {
-          this.saving.set(false);
-          this.message.set('Сохранение не удалось. Проверьте соединение и попробуйте ещё раз.');
+          this.saving$$.set(false);
+          this.message$$.set('Сохранение не удалось. Проверьте соединение и попробуйте ещё раз.');
         },
       });
   }
