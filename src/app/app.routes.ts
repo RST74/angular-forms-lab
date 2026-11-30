@@ -5,12 +5,12 @@ export const routes: Routes = [
   {
     path: 'reactive',
     loadComponent: () =>
-      import('./pages/reactive-page/reactive-page').then((m) => m.ReactivePage),
+      import('./pages/reactive-page/reactive-page').then((m) => m.ReactiveUsersPage),
   },
   {
     path: 'signals',
     loadComponent: () =>
-      import('./pages/signals-page/signals-page').then((m) => m.SignalsPage),
+      import('./pages/signals-page/signals-page').then((m) => m.SignalUsersPage),
   },
   { path: '**', redirectTo: 'reactive' },
 ];
