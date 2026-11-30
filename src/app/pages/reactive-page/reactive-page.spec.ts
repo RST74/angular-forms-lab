@@ -1,28 +1,28 @@
-﻿import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ReactivePage } from './reactive-page';
-import { User } from '../../core/user';
+import { ReactiveUsersPage } from './reactive-page';
+import { User } from '../../core/models/user';
 
-describe('ReactivePage', () => {
-  const url = 'http://localhost:3000/users';
+describe('ReactiveUsersPage', () => {
+  const url = '/users';
   const user: User = {
     id: 'a1',
     name: 'Иван',
     email: 'ivan@example.com',
     role: 'employee',
-    company: '',
+    company: null,
     address: { city: 'Минск', street: '' },
     phones: ['123'],
   };
-  let fixture: ComponentFixture<ReactivePage>;
-  let page: ReactivePage;
+  let fixture: ComponentFixture<ReactiveUsersPage>;
+  let page: ReactiveUsersPage;
   let http: HttpTestingController;
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()],
     });
-    fixture = TestBed.createComponent(ReactivePage);
+    fixture = TestBed.createComponent(ReactiveUsersPage);
     page = fixture.componentInstance;
     http = TestBed.inject(HttpTestingController);
   });
@@ -81,7 +81,7 @@ describe('ReactivePage', () => {
       name: 'Мария',
       email: user.email,
       role: user.role,
-      company: '',
+      company: null,
       address: user.address,
       phones: [],
     });
@@ -91,8 +91,8 @@ describe('ReactivePage', () => {
     page.save();
     page.save();
     http.expectOne(url + '/a1').flush({ ...user, name: 'Мария', phones: [] });
-    expect(page.users()[0].name).toBe('Мария');
+    expect(page.users$$()[0].name).toBe('Мария');
     expect(page.form.pristine).toBe(true);
-    expect(page.message()).toBe('Изменения сохранены.');
+    expect(page.message$$()).toBe('Изменения сохранены.');
   });
 });

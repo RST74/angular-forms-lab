@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { UsersApi } from './users-api';
-import { User } from './user';
+import { User } from '../models/user';
 
 describe('UsersApi', () => {
   let service: UsersApi;
@@ -32,7 +32,7 @@ describe('UsersApi', () => {
       expect(result).toEqual(users);
     });
 
-    const req = httpMock.expectOne('http://localhost:3000/users');
+    const req = httpMock.expectOne('/users');
     expect(req.request.method).toBe('GET');
     req.flush(users);
   });

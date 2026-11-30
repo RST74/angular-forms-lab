@@ -1,28 +1,28 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { User, UserRole } from '../../core/user';
-import { UsersApi } from '../../core/users-api';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatButton } from '@angular/material/button';
+import { MatFormField, MatLabel, MatError } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import { User, UserRole } from '../../core/models/user';
+import { UsersApi } from '../../core/services/users-api';
 
 @Component({
   selector: 'app-reactive-page',
-  imports: [ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule],
+  imports: [ReactiveFormsModule, MatButton, MatFormField, MatLabel, MatError, MatInput],
   templateUrl: './reactive-page.html',
   styleUrl: './reactive-page.scss',
 })
-export class ReactivePage {
-  private readonly api = inject(UsersApi);
-  private readonly fb = inject(FormBuilder).nonNullable;
+export class ReactiveUsersPage {
+  private readonly usersApi = inject(UsersApi);
+  private readonly fb = inject(NonNullableFormBuilder);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly users = signal<User[]>([]);
-  readonly selected = signal<User | undefined>(undefined);
-  readonly listState = signal<'loading' | 'ready' | 'error'>('loading');
-  readonly saving = signal(false);
-  readonly message = signal('');
+  readonly users$$ = signal<User[]>([]);
+  readonly selected$$ = signal<User | null>(null);
+  readonly listState$$ = signal<'loading' | 'ready' | 'error'>('loading');
+  readonly saving$$ = signal(false);
+  readonly message$$ = signal('');
   readonly form = this.fb.group({
     name: ['', [Validators.required, Validators.pattern(/\S/)]],
     email: ['', [Validators.required, Validators.email]],
@@ -44,27 +44,27 @@ export class ReactivePage {
   }
 
   load() {
-    this.listState.set('loading');
-    this.api
+    this.listState$$.set('loading');
+    this.usersApi
       .getAll()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (users) => {
-          this.users.set(users);
-          this.listState.set('ready');
+          this.users$$.set(users);
+          this.listState$$.set('ready');
           if (users.length) this.edit(users[0]);
         },
-        error: () => this.listState.set('error'),
+        error: () => this.listState$$.set('error'),
       });
   }
 
   edit(user: User) {
-    this.selected.set(user);
-    this.message.set('');
+    this.selected$$.set(user);
+    this.message$$.set('');
     const phones = this.form.controls.phones;
     phones.clear();
     for (const phone of user.phones) phones.push(this.fb.control(phone, Validators.required));
-    this.form.reset(user);
+    this.form.reset({ ...user, company: user.company ?? '' });
   }
 
   addPhone() {
@@ -78,29 +78,29 @@ export class ReactivePage {
   }
 
   save() {
-    const user = this.selected();
-    if (!user || this.saving()) return;
+    const user = this.selected$$();
+    if (!user || this.saving$$()) return;
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
-    this.saving.set(true);
-    this.message.set('');
-    this.api
+    this.saving$$.set(true);
+    this.message$$.set('');
+    this.usersApi
       .update(user.id, this.form.getRawValue())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (updated) => {
-          this.users.update((users) =>
+          this.users$$.update((users) =>
             users.map((item) => (item.id === updated.id ? updated : item)),
           );
           this.edit(updated);
-          this.saving.set(false);
-          this.message.set('Изменения сохранены.');
+          this.saving$$.set(false);
+          this.message$$.set('Изменения сохранены.');
         },
         error: () => {
-          this.saving.set(false);
-          this.message.set('Сохранение не удалось. Проверьте соединение и попробуйте ещё раз.');
+          this.saving$$.set(false);
+          this.message$$.set('Сохранение не удалось. Проверьте соединение и попробуйте ещё раз.');
         },
       });
   }

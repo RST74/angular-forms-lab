@@ -10,7 +10,7 @@ export interface User {
   name: string;
   email: string;
   role: UserRole;
-  company: string;
+  company: string | null;
   address: Address;
   phones: string[];
 }

@@ -5,7 +5,7 @@ export const routes: Routes = [
   {
     path: 'reactive',
     loadComponent: () =>
-      import('./pages/reactive-page/reactive-page').then((m) => m.ReactivePage),
+      import('./pages/reactive-page/reactive-page').then((m) => m.ReactiveUsersPage),
   },
   {
     path: 'signals',

@@ -1,12 +1,12 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { User, UserPayload } from './user';
+import { User, UserPayload } from '../models/user';
 
 @Injectable({ providedIn: 'root' })
 export class UsersApi {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = 'http://localhost:3000/users';
+  private readonly baseUrl = '/users';
 
   getAll(): Observable<User[]> {
     return this.http.get<User[]>(this.baseUrl);
@@ -17,11 +17,17 @@ export class UsersApi {
   }
 
   create(payload: UserPayload): Observable<User> {
-    return this.http.post<User>(this.baseUrl, payload);
+    return this.http.post<User>(this.baseUrl, {
+      ...payload,
+      company: payload.company?.trim() || null,
+    });
   }
 
   update(id: string, payload: UserPayload): Observable<User> {
-    return this.http.put<User>(`${this.baseUrl}/${id}`, payload);
+    return this.http.put<User>(`${this.baseUrl}/${id}`, {
+      ...payload,
+      company: payload.company?.trim() || null,
+    });
   }
 
   remove(id: string): Observable<void> {

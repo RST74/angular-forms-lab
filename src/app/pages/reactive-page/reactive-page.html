@@ -1,20 +1,20 @@
 <h1>Редактор пользователя</h1>
-@if (listState() === 'loading') {
+@if (listState$$() === 'loading') {
   <p role="status">Загружаем пользователей…</p>
-} @else if (listState() === 'error') {
+} @else if (listState$$() === 'error') {
   <p role="alert">Не удалось загрузить список пользователей.</p>
   <button mat-button (click)="load()">Повторить загрузку</button>
-} @else if (selected(); as user) {
+} @else if (selected$$(); as user) {
   <mat-form-field>
     <mat-label>Пользователь</mat-label>
     <select
       matNativeControl
       #picker
       [value]="user.id"
-      [disabled]="saving() || form.dirty"
-      (change)="edit(users()[picker.selectedIndex])"
+      [disabled]="saving$$() || form.dirty"
+      (change)="edit(users$$()[picker.selectedIndex])"
     >
-      @for (item of users(); track item.id) {
+      @for (item of users$$(); track item.id) {
         <option [value]="item.id">{{ item.name }}</option>
       }
     </select>
@@ -23,7 +23,7 @@
     <p>Чтобы сменить пользователя, сохраните или отмените изменения.</p>
   }
   <form [formGroup]="form" (ngSubmit)="save()">
-    <fieldset [disabled]="saving()">
+    <fieldset [disabled]="saving$$()">
       <legend>Профиль</legend>
       <mat-form-field
         ><mat-label>Имя</mat-label><input matInput formControlName="name" />
@@ -77,8 +77,8 @@
         <button type="button" mat-button (click)="addPhone()">Добавить телефон</button>
       </fieldset>
       <div class="actions">
-        <button mat-flat-button type="submit" [disabled]="saving() || !form.dirty">
-          {{ saving() ? 'Сохраняем…' : 'Сохранить' }}
+        <button mat-flat-button type="submit" [disabled]="saving$$() || !form.dirty">
+          {{ saving$$() ? 'Сохраняем…' : 'Сохранить' }}
         </button>
         <button mat-button type="button" [disabled]="!form.dirty" (click)="edit(user)">
           Отменить изменения
@@ -86,7 +86,7 @@
       </div>
     </fieldset>
   </form>
-  <p role="status">{{ message() }}</p>
+  <p role="status">{{ message$$() }}</p>
 } @else {
   <p>В базе пока нет пользователей.</p>
 }
