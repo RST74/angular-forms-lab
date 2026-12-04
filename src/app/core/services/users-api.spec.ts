@@ -32,7 +32,7 @@ describe('UsersApi', () => {
       expect(result).toEqual(users);
     });
 
-    const req = httpMock.expectOne('/users');
+    const req = httpMock.expectOne('/api/users');
     expect(req.request.method).toBe('GET');
     req.flush(users);
   });

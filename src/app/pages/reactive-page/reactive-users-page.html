@@ -12,7 +12,7 @@
       #picker
       [value]="user.id"
       [disabled]="saving$$() || form.dirty"
-      (change)="edit(users$$()[picker.selectedIndex])"
+      (change)="selectUser(users$$()[picker.selectedIndex])"
     >
       @for (item of users$$(); track item.id) {
         <option [value]="item.id">{{ item.name }}</option>
@@ -80,7 +80,7 @@
         <button mat-flat-button type="submit" [disabled]="saving$$() || !form.dirty">
           {{ saving$$() ? 'Сохраняем…' : 'Сохранить' }}
         </button>
-        <button mat-button type="button" [disabled]="!form.dirty" (click)="edit(user)">
+        <button mat-button type="button" [disabled]="!form.dirty" (click)="resetForm(user)">
           Отменить изменения
         </button>
       </div>
