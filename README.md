@@ -60,4 +60,4 @@ For more information on using the Angular CLI, including detailed command refere
 
 ## Code quality
 
-Run `npm run lint` to check TypeScript and Angular templates. Use `npm run format:check` to check formatting and `npm run format` to apply Prettier.
+Run `npm run lint:check` and `npm run format:check` to check the project. Run `npm run lint` and `npm run format` to apply fixes. For individual files, use `npm run lint:fix -- <file>` or `npm run format:fix -- <file>`.

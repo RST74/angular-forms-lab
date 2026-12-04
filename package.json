@@ -7,9 +7,12 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "lint": "eslint src",
-    "format": "prettier --write src eslint.config.mjs",
-    "format:check": "prettier --check src eslint.config.mjs"
+    "lint": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint:check": "eslint . --max-warnings=0",
+    "lint:fix": "eslint --fix",
+    "format:fix": "prettier --write"
   },
   "private": true,
   "packageManager": "npm@11.19.1",
