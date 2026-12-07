@@ -1,11 +1,11 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ReactiveUsersPage } from './reactive-page';
+import { ReactiveUsersPage } from './reactive-users-page';
 import { User } from '../../core/models/user';
 
 describe('ReactiveUsersPage', () => {
-  const url = '/users';
+  const url = '/api/users';
   const user: User = {
     id: 'a1',
     name: 'Иван',
@@ -39,6 +39,7 @@ describe('ReactiveUsersPage', () => {
 
   it('validates the contractor company and the email before sending', () => {
     http.expectOne(url).flush([user]);
+    fixture.detectChanges();
     page.form.patchValue({ role: 'contractor', email: 'invalid' });
     page.save();
     expect(page.form.controls.company.invalid).toBe(true);
@@ -54,6 +55,7 @@ describe('ReactiveUsersPage', () => {
     const picker: HTMLSelectElement = fixture.nativeElement.querySelector('select');
     picker.selectedIndex = 1;
     picker.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
     expect(page.form.controls.phones.length).toBe(0);
     page.addPhone();
     fixture.detectChanges();
@@ -91,6 +93,7 @@ describe('ReactiveUsersPage', () => {
     page.save();
     page.save();
     http.expectOne(url + '/a1').flush({ ...user, name: 'Мария', phones: [] });
+    fixture.detectChanges();
     expect(page.users$$()[0].name).toBe('Мария');
     expect(page.form.pristine).toBe(true);
     expect(page.message$$()).toBe('Изменения сохранены.');

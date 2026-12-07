@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, DestroyRef, effect, inject, linkedSignal, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
@@ -8,10 +8,10 @@ import { User, UserRole } from '../../core/models/user';
 import { UsersApi } from '../../core/services/users-api';
 
 @Component({
-  selector: 'app-reactive-page',
+  selector: 'app-reactive-users-page',
   imports: [ReactiveFormsModule, MatButton, MatFormField, MatLabel, MatError, MatInput],
-  templateUrl: './reactive-page.html',
-  styleUrl: './reactive-page.scss',
+  templateUrl: './reactive-users-page.html',
+  styleUrl: './reactive-users-page.scss',
 })
 export class ReactiveUsersPage {
   private readonly usersApi = inject(UsersApi);
@@ -19,7 +19,7 @@ export class ReactiveUsersPage {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly users$$ = signal<User[]>([]);
-  readonly selected$$ = signal<User | null>(null);
+  readonly selected$$ = linkedSignal<User | null>(() => this.users$$()[0] ?? null);
   readonly listState$$ = signal<'loading' | 'ready' | 'error'>('loading');
   readonly saving$$ = signal(false);
   readonly message$$ = signal('');
@@ -40,6 +40,10 @@ export class ReactiveUsersPage {
       );
       company.updateValueAndValidity();
     });
+    effect(() => {
+      const user = this.selected$$();
+      if (user) this.resetForm(user);
+    });
     this.load();
   }
 
@@ -52,15 +56,17 @@ export class ReactiveUsersPage {
         next: (users) => {
           this.users$$.set(users);
           this.listState$$.set('ready');
-          if (users.length) this.edit(users[0]);
         },
         error: () => this.listState$$.set('error'),
       });
   }
 
-  edit(user: User) {
-    this.selected$$.set(user);
+  selectUser(user: User) {
     this.message$$.set('');
+    this.selected$$.set(user);
+  }
+
+  resetForm(user: User) {
     const phones = this.form.controls.phones;
     phones.clear();
     for (const phone of user.phones) phones.push(this.fb.control(phone, Validators.required));
@@ -94,7 +100,7 @@ export class ReactiveUsersPage {
           this.users$$.update((users) =>
             users.map((item) => (item.id === updated.id ? updated : item)),
           );
-          this.edit(updated);
+          this.selected$$.set(updated);
           this.saving$$.set(false);
           this.message$$.set('Изменения сохранены.');
         },

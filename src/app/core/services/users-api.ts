@@ -1,12 +1,13 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
 import { User, UserPayload } from '../models/user';
 
 @Injectable({ providedIn: 'root' })
 export class UsersApi {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = '/users';
+  private readonly baseUrl = `${environment.apiUrl}/users`;
 
   getAll(): Observable<User[]> {
     return this.http.get<User[]>(this.baseUrl);
