@@ -1,9 +1,9 @@
 <h1>Редактор пользователя на сигналах</h1>
-@if (listState$$() === 'loading') {
+@if (usersResource.isLoading()) {
   <p role="status">Загружаем пользователей…</p>
-} @else if (listState$$() === 'error') {
+} @else if (usersResource.error()) {
   <p role="alert">Не удалось загрузить список пользователей.</p>
-  <button mat-button (click)="load()">Повторить загрузку</button>
+  <button mat-button (click)="usersResource.reload()">Повторить загрузку</button>
 } @else if (selected$$(); as user) {
   <mat-form-field>
     <mat-label>Пользователь</mat-label>
@@ -12,9 +12,9 @@
       #picker
       [value]="user.id"
       [disabled]="saving$$() || form().dirty()"
-      (change)="edit(users$$()[picker.selectedIndex])"
+      (change)="selectUser(usersResource.value()[picker.selectedIndex])"
     >
-      @for (item of users$$(); track item.id) {
+      @for (item of usersResource.value(); track item.id) {
         <option [value]="item.id">{{ item.name }}</option>
       }
     </select>
@@ -80,7 +80,7 @@
         <button mat-flat-button type="submit" [disabled]="saving$$() || !form().dirty()">
           {{ saving$$() ? 'Сохраняем…' : 'Сохранить' }}
         </button>
-        <button mat-button type="button" [disabled]="!form().dirty()" (click)="edit(user)">
+        <button mat-button type="button" [disabled]="!form().dirty()" (click)="resetForm(user)">
           Отменить изменения
         </button>
       </div>

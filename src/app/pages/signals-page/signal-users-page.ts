@@ -1,5 +1,5 @@
-import { Component, DestroyRef, inject, linkedSignal, signal } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { Component, DestroyRef, effect, inject, linkedSignal, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   applyEach,
   applyWhen,
@@ -12,22 +12,23 @@ import {
 import { MatButton } from '@angular/material/button';
 import { MatFormField, MatLabel, MatError } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
-import { catchError, of, startWith, Subject, switchMap, tap } from 'rxjs';
 import { User, UserPayload } from '../../core/models/user';
 import { UsersApi } from '../../core/services/users-api';
 
 @Component({
-  selector: 'app-signals-page',
+  selector: 'app-signal-users-page',
   imports: [FormField, MatButton, MatFormField, MatLabel, MatError, MatInput],
-  templateUrl: './signals-page.html',
-  styleUrl: './signals-page.scss',
+  templateUrl: './signal-users-page.html',
+  styleUrl: './signal-users-page.scss',
 })
 export class SignalUsersPage {
   private readonly usersApi = inject(UsersApi);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly selected$$ = signal<User | null>(null);
-  readonly listState$$ = signal<'loading' | 'ready' | 'error'>('loading');
+  readonly usersResource = this.usersApi.usersResource();
+  readonly selected$$ = linkedSignal<User | null>(() =>
+    this.usersResource.hasValue() ? (this.usersResource.value()[0] ?? null) : null,
+  );
   readonly saving$$ = signal(false);
   readonly message$$ = signal('');
   private readonly userModel$$ = signal<Omit<UserPayload, 'company'> & { company: string }>({
@@ -54,35 +55,19 @@ export class SignalUsersPage {
     applyEach(fields.phones, (phone) => required(phone));
   });
 
-  private readonly reload$ = new Subject<void>();
-  private readonly loadedUsers$$ = toSignal(
-    this.reload$.pipe(
-      startWith(undefined),
-      switchMap(() => {
-        this.listState$$.set('loading');
-        return this.usersApi.getAll().pipe(
-          tap((users) => {
-            this.listState$$.set('ready');
-            if (users.length) this.edit(users[0]);
-          }),
-          catchError(() => {
-            this.listState$$.set('error');
-            return of<User[]>([]);
-          }),
-        );
-      }),
-    ),
-    { initialValue: [] as User[] },
-  );
-  readonly users$$ = linkedSignal(this.loadedUsers$$);
-
-  load() {
-    this.reload$.next();
+  constructor() {
+    effect(() => {
+      const user = this.selected$$();
+      if (user) this.resetForm(user);
+    });
   }
 
-  edit(user: User) {
+  selectUser(user: User) {
     this.selected$$.set(user);
     this.message$$.set('');
+  }
+
+  resetForm(user: User) {
     const { id, ...payload } = user;
     this.form().reset(structuredClone({ ...payload, company: payload.company ?? '' }));
   }
@@ -111,10 +96,10 @@ export class SignalUsersPage {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (updated) => {
-          this.users$$.update((users) =>
+          this.usersResource.update((users) =>
             users.map((item) => (item.id === updated.id ? updated : item)),
           );
-          this.edit(updated);
+          this.selected$$.set(updated);
           this.saving$$.set(false);
           this.message$$.set('Изменения сохранены.');
         },

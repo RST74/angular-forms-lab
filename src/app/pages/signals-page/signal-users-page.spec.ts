@@ -1,11 +1,11 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { SignalUsersPage } from './signals-page';
+import { SignalUsersPage } from './signal-users-page';
 import { User } from '../../core/models/user';
 
 describe('SignalUsersPage', () => {
-  const url = '/users';
+  const url = '/api/users';
   const user: User = {
     id: 'a1',
     name: 'Иван',
@@ -25,20 +25,25 @@ describe('SignalUsersPage', () => {
     fixture = TestBed.createComponent(SignalUsersPage);
     page = fixture.componentInstance;
     http = TestBed.inject(HttpTestingController);
+    TestBed.tick();
   });
   afterEach(() => http.verify());
 
-  it('shows the empty state after a failed load and retry', () => {
+  it('shows the empty state after a failed load and retry', async () => {
     http.expectOne(url).flush({}, { status: 503, statusText: 'Unavailable' });
+    await fixture.whenStable();
     fixture.detectChanges();
     fixture.nativeElement.querySelector('button').click();
+    TestBed.tick();
     http.expectOne(url).flush([]);
+    await fixture.whenStable();
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('В базе пока нет пользователей');
   });
 
-  it('validates the contractor company and the email before sending', () => {
+  it('validates the contractor company and the email before sending', async () => {
     http.expectOne(url).flush([user]);
+    await fixture.whenStable();
     page.form.role().value.set('contractor');
     page.form.email().value.set('invalid');
     page.save();
@@ -52,12 +57,14 @@ describe('SignalUsersPage', () => {
     expect(page.form().valid()).toBe(true);
   });
 
-  it('switches profiles and restores the original phones on cancel', () => {
+  it('switches profiles and restores the original phones on cancel', async () => {
     http.expectOne(url).flush([user, { ...user, id: 'b2', name: 'Ольга', phones: [] }]);
+    await fixture.whenStable();
     fixture.detectChanges();
     const picker: HTMLSelectElement = fixture.nativeElement.querySelector('select');
     picker.selectedIndex = 1;
     picker.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
     expect(page.form.phones().value().length).toBe(0);
     page.addPhone();
     fixture.detectChanges();
@@ -70,8 +77,9 @@ describe('SignalUsersPage', () => {
     expect(page.form().dirty()).toBe(false);
   });
 
-  it('preserves the draft after failure and sends one PUT on retry', () => {
+  it('preserves the draft after failure and sends one PUT on retry', async () => {
     http.expectOne(url).flush([user]);
+    await fixture.whenStable();
     fixture.detectChanges();
     const input: HTMLInputElement = fixture.nativeElement.querySelector('input');
     input.value = 'Мария';
@@ -95,7 +103,8 @@ describe('SignalUsersPage', () => {
     page.save();
     page.save();
     http.expectOne(url + '/a1').flush({ ...user, name: 'Мария', phones: [] });
-    expect(page.users$$()[0].name).toBe('Мария');
+    fixture.detectChanges();
+    expect(page.usersResource.value()[0].name).toBe('Мария');
     expect(page.form().dirty()).toBe(false);
     expect(page.message$$()).toBe('Изменения сохранены.');
   });
