@@ -12,7 +12,8 @@
     "format:check": "prettier --check .",
     "lint:check": "eslint . --max-warnings=0",
     "lint:fix": "eslint --fix",
-    "format:fix": "prettier --write"
+    "format:fix": "prettier --write",
+    "api": "json-server db.json --port 3000"
   },
   "private": true,
   "packageManager": "npm@11.19.1",
@@ -39,6 +40,7 @@
     "prettier": "^3.8.1",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.74.0",
-    "vitest": "^5.0.0"
+    "vitest": "^5.0.0",
+    "json-server": "^1.0.0-beta.15"
   }
 }

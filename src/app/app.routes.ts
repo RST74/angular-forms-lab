@@ -4,7 +4,8 @@ export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'reactive' },
   {
     path: 'reactive',
-    loadComponent: () => import('./pages/reactive-page/reactive-page').then((m) => m.ReactivePage),
+    loadComponent: () =>
+      import('./pages/reactive-page/reactive-users-page').then((m) => m.ReactiveUsersPage),
   },
   {
     path: 'signals',
