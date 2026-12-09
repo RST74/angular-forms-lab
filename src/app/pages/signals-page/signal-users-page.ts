@@ -68,8 +68,15 @@ export class SignalUsersPage {
   }
 
   resetForm(user: User) {
-    const { id, ...payload } = user;
-    this.form().reset(structuredClone({ ...payload, company: payload.company ?? '' }));
+    const { name, email, role, company, address, phones } = user;
+    this.form().reset({
+      name,
+      email,
+      role,
+      company: company ?? '',
+      address: { ...address },
+      phones: [...phones],
+    });
   }
 
   addPhone() {

@@ -7,6 +7,12 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
+    "lint": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint:check": "eslint . --max-warnings=0",
+    "lint:fix": "eslint --fix",
+    "format:fix": "prettier --write",
     "api": "json-server db.json --port 3000"
   },
   "private": true,
@@ -27,10 +33,14 @@
     "@angular/build": "^22.2.7",
     "@angular/cli": "^22.2.7",
     "@angular/compiler-cli": "^22.2.0",
+    "@eslint/js": "^10.0.1",
+    "angular-eslint": "^22.8.0",
+    "eslint": "^10.16.0",
     "jsdom": "^30.0.0",
-    "json-server": "^1.0.0-beta.15",
     "prettier": "^3.8.1",
     "typescript": "~6.0.2",
-    "vitest": "^5.0.0"
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.0.0",
+    "json-server": "^1.0.0-beta.15"
   }
 }

@@ -57,3 +57,7 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 ## Additional Resources
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+
+## Code quality
+
+Run `npm run lint:check` and `npm run format:check` to check the project. Run `npm run lint` and `npm run format` to apply fixes. For individual files, use `npm run lint:fix -- <file>` or `npm run format:fix -- <file>`.
