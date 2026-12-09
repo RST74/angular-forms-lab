@@ -9,8 +9,7 @@ export const routes: Routes = [
   },
   {
     path: 'signals',
-    loadComponent: () =>
-      import('./pages/signals-page/signals-page').then((m) => m.SignalsPage),
+    loadComponent: () => import('./pages/signals-page/signals-page').then((m) => m.SignalsPage),
   },
   { path: '**', redirectTo: 'reactive' },
 ];
