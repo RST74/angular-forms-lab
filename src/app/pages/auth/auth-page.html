@@ -1,0 +1,27 @@
+<h1>{{ registering ? 'Регистрация' : 'Вход' }}</h1>
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <mat-form-field
+    ><mat-label>Email</mat-label
+    ><input matInput type="email" autocomplete="username" formControlName="email"
+  /></mat-form-field>
+  <mat-form-field
+    ><mat-label>Пароль</mat-label
+    ><input
+      matInput
+      type="password"
+      [autocomplete]="registering ? 'new-password' : 'current-password'"
+      formControlName="password"
+  /></mat-form-field>
+  @if (registering) {
+    <small>Минимум 12 символов.</small>
+  }
+  @if (error$$()) {
+    <p role="alert">{{ error$$() }}</p>
+  }
+  <button mat-flat-button type="submit" [disabled]="busy$$()">
+    {{ registering ? 'Зарегистрироваться' : 'Войти' }}
+  </button>
+</form>
+<a [routerLink]="registering ? '/login' : '/register'">{{
+  registering ? 'Уже есть аккаунт? Войти' : 'Создать аккаунт'
+}}</a>
