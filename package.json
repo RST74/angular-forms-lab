@@ -13,7 +13,9 @@
     "lint:check": "eslint . --max-warnings=0",
     "lint:fix": "eslint --fix",
     "format:fix": "prettier --write",
-    "api": "json-server db.json --port 3000"
+    "api": "node server/api.mjs",
+    "account:admin": "node server/api.mjs grant-admin",
+    "test:api": "node --test server/auth.test.mjs"
   },
   "private": true,
   "packageManager": "npm@11.19.1",
@@ -37,10 +39,11 @@
     "angular-eslint": "^22.8.0",
     "eslint": "^10.16.0",
     "jsdom": "^30.0.0",
+    "json-server": "^1.0.0-beta.15",
+    "lowdb": "^7.0.1",
     "prettier": "^3.8.1",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.74.0",
-    "vitest": "^5.0.0",
-    "json-server": "^1.0.0-beta.15"
+    "vitest": "^5.0.0"
   }
 }
