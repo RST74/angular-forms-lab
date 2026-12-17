@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Auth } from './core/services/auth';
+import { Component, inject } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { MatToolbar } from '@angular/material/toolbar';
 import { MatButton } from '@angular/material/button';
 
@@ -9,4 +10,10 @@ import { MatButton } from '@angular/material/button';
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
-export class App {}
+export class App {
+  readonly auth = inject(Auth);
+  private readonly router = inject(Router);
+  logout() {
+    this.auth.logout().subscribe(() => this.router.navigateByUrl('/login'));
+  }
+}

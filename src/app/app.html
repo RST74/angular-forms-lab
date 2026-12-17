@@ -1,8 +1,14 @@
 <mat-toolbar>
   <span>Angular Forms Lab</span>
   <span class="spacer"></span>
-  <a mat-button routerLink="/reactive" routerLinkActive="active">Reactive Forms</a>
-  <a mat-button routerLink="/signals" routerLinkActive="active">Signal Forms</a>
+  @if (auth.account$$(); as account) {
+    <a mat-button routerLink="/account">Мой аккаунт</a>
+    @if (account.role === 'admin') {
+      <a mat-button routerLink="/reactive" routerLinkActive="active">Reactive Forms</a>
+      <a mat-button routerLink="/signals" routerLinkActive="active">Signal Forms</a>
+    }
+    <button mat-button (click)="logout()">Выйти</button>
+  }
 </mat-toolbar>
 
 <main class="content">
