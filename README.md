@@ -1,16 +1,23 @@
-# AngularFormsLab
+# Angular Forms Lab
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.7.
+## Как запустить
 
-## Development server
+Понадобится Node.js 24. После `npm ci` запусти `npm run api` и `npm start` в разных терминалах. Открой [регистрацию](http://localhost:4200/register). Пароль должен содержать минимум 12 символов и занимать до 128 байт.
 
-To start a local development server, run:
+## Как проверить права
 
-```bash
-ng serve
-```
+1. Создай аккаунт. С ролью `user` открывается личный кабинет. Попробуй перейти на `/reactive` или `/signals` напрямую — попадёшь обратно в кабинет.
+2. В корне проекта выполни `npm run account:admin -- person@example.com`, подставив email своего аккаунта.
+3. Обнови страницу. В меню появятся оба редактора. Роль в карточке сотрудника на доступ к ним не влияет.
+4. Выйди из аккаунта и открой ссылку на редактор ещё раз. Откроется страница входа.
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Где хранятся данные
+
+Профили для редакторов лежат в `db.json`, аккаунты — в файле `.angular-forms-lab/accounts.sqlite` в домашней папке. Сервер хранит хеши паролей с солью (scrypt). Сессия действует до 8 часов. После выхода или перезапуска API нужно войти заново.
+
+Для запуска вне localhost нужен HTTPS. Проксируй `/api` с того же домена и задай `NODE_ENV=production`, чтобы сервер выставлял флаг `Secure` для cookie.
+
+Тесты Angular запускаются командой `npm test -- --watch=false`, тест API — `npm run test:api`.
 
 ## Code scaffolding
 
