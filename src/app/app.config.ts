@@ -1,3 +1,4 @@
+import { passwordInterceptor } from './core/interceptors/password-interceptor';
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { routes } from './app.routes';
@@ -6,7 +7,7 @@ import { errorInterceptor } from './core/interceptors/error-interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    provideHttpClient(withInterceptors([errorInterceptor])),
+    provideHttpClient(withInterceptors([errorInterceptor, passwordInterceptor])),
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
   ],
